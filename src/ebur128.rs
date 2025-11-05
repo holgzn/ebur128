@@ -1048,7 +1048,7 @@ mod tests {
             -0.875007988101488,
             abs <= 0.000001
         );
-        assert_float_eq!(ebu.loudness_range().unwrap(), 0.0, abs <= 0.000001);
+        assert_float_eq!(ebu.loudness_range().unwrap().lra, 0.0, abs <= 0.000001);
 
         assert_float_eq!(
             ebu.sample_peak(0).unwrap(),
@@ -1120,7 +1120,7 @@ mod tests {
             -std::f64::INFINITY,
             abs <= 0.000001
         );
-        assert_float_eq!(ebu.loudness_range().unwrap(), 0.0, abs <= 0.000001);
+        assert_float_eq!(ebu.loudness_range().unwrap().lra, 0.0, abs <= 0.000001);
 
         assert_float_eq!(ebu.sample_peak(0).unwrap(), 0.0, abs <= 0.000001);
         assert_float_eq!(ebu.sample_peak(1).unwrap(), 0.0, abs <= 0.000001);
@@ -1170,7 +1170,7 @@ mod tests {
             -0.8742956620040943,
             abs <= 0.000001
         );
-        assert_float_eq!(ebu.loudness_range().unwrap(), 0.0, abs <= 0.000001);
+        assert_float_eq!(ebu.loudness_range().unwrap().lra, 0.0, abs <= 0.000001);
 
         assert_float_eq!(ebu.sample_peak(0).unwrap(), 1.0, abs <= 0.000001);
         assert_float_eq!(ebu.sample_peak(1).unwrap(), 1.0, abs <= 0.000001);
@@ -1240,7 +1240,7 @@ mod tests {
             -0.8742956620008693,
             abs <= 0.000001
         );
-        assert_float_eq!(ebu.loudness_range().unwrap(), 0.0, abs <= 0.000001);
+        assert_float_eq!(ebu.loudness_range().unwrap().lra, 0.0, abs <= 0.000001);
 
         assert_float_eq!(ebu.sample_peak(0).unwrap(), 1.0, abs <= 0.000001);
         assert_float_eq!(ebu.sample_peak(1).unwrap(), 1.0, abs <= 0.000001);
@@ -1310,7 +1310,7 @@ mod tests {
             -0.8742956620008693,
             abs <= 0.000001
         );
-        assert_float_eq!(ebu.loudness_range().unwrap(), 0.0, abs <= 0.000001);
+        assert_float_eq!(ebu.loudness_range().unwrap().lra, 0.0, abs <= 0.000001);
 
         assert_float_eq!(ebu.sample_peak(0).unwrap(), 1.0, abs <= 0.000001);
         assert_float_eq!(ebu.sample_peak(1).unwrap(), 1.0, abs <= 0.000001);
@@ -1381,7 +1381,7 @@ mod tests {
             abs <= 0.000001
         );
         assert_float_eq!(
-            ebu.loudness_range().unwrap(),
+            ebu.loudness_range().unwrap().lra,
             0.00006950793233284625,
             abs <= 0.000001
         );
@@ -1471,7 +1471,7 @@ mod tests {
             abs <= 0.000001
         );
         assert_float_eq!(
-            ebu.loudness_range().unwrap(),
+            ebu.loudness_range().unwrap().lra,
             0.00006921150165073442,
             abs <= 0.000001
         );
@@ -1545,7 +1545,7 @@ mod tests {
             abs <= 0.000001
         );
         assert_float_eq!(
-            ebu.loudness_range().unwrap(),
+            ebu.loudness_range().unwrap().lra,
             0.00006921150169403312,
             abs <= 0.000001
         );
@@ -1619,7 +1619,7 @@ mod tests {
             abs <= 0.000001
         );
         assert_float_eq!(
-            ebu.loudness_range().unwrap(),
+            ebu.loudness_range().unwrap().lra,
             0.00006921150169403312,
             abs <= 0.000001
         );
@@ -1694,7 +1694,7 @@ mod tests {
             abs <= 0.000001
         );
         assert_float_eq!(
-            ebu.loudness_range().unwrap(),
+            ebu.loudness_range().unwrap().lra,
             0.00006950793233284625,
             abs <= 0.000001
         );
@@ -1785,7 +1785,7 @@ mod tests {
             abs <= 0.000001
         );
         assert_float_eq!(
-            ebu.loudness_range().unwrap(),
+            ebu.loudness_range().unwrap().lra,
             0.00006921150165073442,
             abs <= 0.000001
         );
@@ -1860,7 +1860,7 @@ mod tests {
             abs <= 0.000001
         );
         assert_float_eq!(
-            ebu.loudness_range().unwrap(),
+            ebu.loudness_range().unwrap().lra,
             0.00006921150169403312,
             abs <= 0.000001
         );
@@ -1935,7 +1935,7 @@ mod tests {
             abs <= 0.000001
         );
         assert_float_eq!(
-            ebu.loudness_range().unwrap(),
+            ebu.loudness_range().unwrap().lra,
             0.00006921150169403312,
             abs <= 0.000001
         );
@@ -2008,7 +2008,7 @@ mod tests {
         );
 
         assert_float_eq!(
-            EbuR128::loudness_range_multiple([&ebu1, &ebu2].iter().copied()).unwrap(),
+            EbuR128::loudness_range_multiple([&ebu1, &ebu2].iter().copied()).unwrap().lra,
             5.599999999999995,
             abs <= 0.000001
         );
@@ -2049,7 +2049,7 @@ mod tests {
         );
 
         assert_float_eq!(
-            EbuR128::loudness_range_multiple([&ebu1, &ebu2].iter().copied()).unwrap(),
+            EbuR128::loudness_range_multiple([&ebu1, &ebu2].iter().copied()).unwrap().lra,
             5.571749801957784,
             abs <= 0.000001
         );
