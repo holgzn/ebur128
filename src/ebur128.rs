@@ -326,7 +326,7 @@ impl EbuR128 {
             crate::history::History::new(mode.contains(Mode::HISTOGRAM), history / 100);
 
         let short_term_block_energy_history =
-            crate::history::History::new(mode.contains(Mode::HISTOGRAM), history / 3000);
+            crate::history::History::new(mode.contains(Mode::HISTOGRAM), history / 100);
         let short_term_frame_counter = 0;
 
         let filter = crate::filter::Filter::new(
@@ -548,7 +548,7 @@ impl EbuR128 {
 
         self.block_energy_history.set_max_size(self.history / 100);
         self.short_term_block_energy_history
-            .set_max_size(self.history / 3000);
+            .set_max_size(self.history / 100);
 
         Ok(())
     }
@@ -616,10 +616,12 @@ impl EbuR128 {
 
                 if self.mode.contains(Mode::LRA) {
                     self.short_term_frame_counter += self.needed_frames;
+                    // EBU Tech 3342 asks for short-term blocks that overlap by at least
+                    // 2.9 s, so one is taken every 100 ms once the first 3 s are complete.
                     if self.short_term_frame_counter == self.samples_in_100ms * 30 {
                         let energy = self.energy_shortterm()?;
                         self.short_term_block_energy_history.add(energy);
-                        self.short_term_frame_counter = self.samples_in_100ms * 20;
+                        self.short_term_frame_counter = self.samples_in_100ms * 29;
                     }
                 }
 
@@ -865,7 +867,8 @@ impl EbuR128 {
 
     /// Get loudness range (LRA) of programme in LU.
     ///
-    /// Calculates loudness range according to EBU 3342.
+    /// Calculates loudness range according to EBU 3342 from short-term (3 s) blocks that are
+    /// measured every 100 ms.
     pub fn loudness_range(&self) -> Result<LRA, Error> {
         if !self.mode.contains(Mode::LRA) {
             return Err(Error::InvalidMode);
@@ -1382,7 +1385,7 @@ mod tests {
         );
         assert_float_eq!(
             ebu.loudness_range().unwrap().lra,
-            0.00006950793233284625,
+            0.000071400504504604,
             abs <= 0.000001
         );
 
@@ -1472,7 +1475,7 @@ mod tests {
         );
         assert_float_eq!(
             ebu.loudness_range().unwrap().lra,
-            0.00006921150165073442,
+            0.0000715051085666829,
             abs <= 0.000001
         );
 
@@ -1546,7 +1549,7 @@ mod tests {
         );
         assert_float_eq!(
             ebu.loudness_range().unwrap().lra,
-            0.00006921150169403312,
+            0.00007150510849363023,
             abs <= 0.000001
         );
 
@@ -1620,7 +1623,7 @@ mod tests {
         );
         assert_float_eq!(
             ebu.loudness_range().unwrap().lra,
-            0.00006921150169403312,
+            0.00007150510849363023,
             abs <= 0.000001
         );
 
@@ -1695,7 +1698,7 @@ mod tests {
         );
         assert_float_eq!(
             ebu.loudness_range().unwrap().lra,
-            0.00006950793233284625,
+            0.000071400504504604,
             abs <= 0.000001
         );
 
@@ -1786,7 +1789,7 @@ mod tests {
         );
         assert_float_eq!(
             ebu.loudness_range().unwrap().lra,
-            0.00006921150165073442,
+            0.0000715051085666829,
             abs <= 0.000001
         );
 
@@ -1861,7 +1864,7 @@ mod tests {
         );
         assert_float_eq!(
             ebu.loudness_range().unwrap().lra,
-            0.00006921150169403312,
+            0.00007150510849363023,
             abs <= 0.000001
         );
 
@@ -1936,7 +1939,7 @@ mod tests {
         );
         assert_float_eq!(
             ebu.loudness_range().unwrap().lra,
-            0.00006921150169403312,
+            0.00007150510849363023,
             abs <= 0.000001
         );
 
@@ -2014,6 +2017,64 @@ mod tests {
         );
     }
 
+    /// A stereo 1 kHz sine at 48 kHz that holds each level in dBFS for the given seconds.
+    fn stepped_sine(steps: &[(f64, f64)]) -> Vec<f64> {
+        let rate = 48_000.0;
+        let mut data = Vec::new();
+        let mut n = 0usize;
+        for &(level, seconds) in steps {
+            let amplitude = 10f64.powf(level / 20.0);
+            for _ in 0..(seconds * rate) as usize {
+                let val =
+                    amplitude * f64::sin(2.0 * std::f64::consts::PI * 1000.0 * n as f64 / rate);
+                data.push(val);
+                data.push(val);
+                n += 1;
+            }
+        }
+        data
+    }
+
+    fn lra_of(data: &[f64], mode: Mode) -> f64 {
+        let mut ebu = EbuR128::new(2, 48_000, mode).unwrap();
+        ebu.add_frames_f64(data).unwrap();
+        ebu.loudness_range().unwrap().lra
+    }
+
+    #[test]
+    fn loudness_range_of_the_tech_3342_tone_sequences() {
+        // EBU Tech 3342 test signals 1 to 4, which allow ±1 LU
+        let cases: [(&[(f64, f64)], f64); 4] = [
+            (&[(-20.0, 20.0), (-30.0, 20.0)], 10.0),
+            (&[(-20.0, 20.0), (-15.0, 20.0)], 5.0),
+            (&[(-40.0, 20.0), (-20.0, 20.0)], 20.0),
+            (
+                &[
+                    (-50.0, 20.0),
+                    (-35.0, 20.0),
+                    (-20.0, 20.0),
+                    (-35.0, 20.0),
+                    (-50.0, 20.0),
+                ],
+                15.0,
+            ),
+        ];
+        for (steps, expected) in cases.iter() {
+            let data = stepped_sine(steps);
+            for mode in [Mode::LRA, Mode::LRA | Mode::HISTOGRAM].iter() {
+                assert_float_eq!(lra_of(&data, *mode), *expected, abs <= 1.0);
+            }
+        }
+    }
+
+    #[test]
+    fn loudness_range_measures_a_short_term_block_every_100ms() {
+        // With one block per second only the block ending at 3 s would be measured and the
+        // range would be 0. Blocks every 100 ms also catch the drop to -40 dBFS after it.
+        let data = stepped_sine(&[(-20.0, 3.0), (-40.0, 0.9)]);
+        assert!(lra_of(&data, Mode::LRA) > 1.0);
+    }
+
     #[test]
     fn sine_stereo_f32_no_histogram_multiple() {
         let mut data = vec![0.0f32; 48_000 * 5 * 2];
@@ -2050,7 +2111,7 @@ mod tests {
 
         assert_float_eq!(
             EbuR128::loudness_range_multiple([&ebu1, &ebu2].iter().copied()).unwrap().lra,
-            5.571749801957784,
+            5.571828023201867,
             abs <= 0.000001
         );
     }
