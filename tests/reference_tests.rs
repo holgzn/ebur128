@@ -106,7 +106,7 @@ macro_rules! test_loudness_range(
 
             add_samples!(e, samples, $bpp);
 
-            let loudness_range = e.loudness_range().expect("Failed to get loudness range");
+            let loudness_range = e.loudness_range().expect("Failed to get loudness range").lra;
             float_eq::assert_float_eq!(loudness_range, $expected_loudness_range, abs <= 1.0, "queue mode");
         }
 
@@ -115,7 +115,7 @@ macro_rules! test_loudness_range(
 
             add_samples!(e, samples, $bpp);
 
-            let loudness_range = e.loudness_range().expect("Failed to get loudness range in histogram mode");
+            let loudness_range = e.loudness_range().expect("Failed to get loudness range in histogram mode").lra;
             float_eq::assert_float_eq!(loudness_range, $expected_loudness_range, abs <= 1.0, "histogram mode");
         }
     };

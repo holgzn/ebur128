@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 specifically the [variant used by Rust](http://doc.crates.io/manifest.html#the-version-field).
 
 ## [Unreleased] - TBD
+### Changed
+- Loudness range measures a short-term block every 100 ms instead of every
+  second, as EBU Tech 3342 requires blocks that overlap by at least 2.9 s.
+  Results move closer to other EBU meters for programmes whose loudness
+  changes quickly.
+
+### Fixed
+- The reference tests compile again with `LRA` results.
 
 ## [0.1.8] - 2023-04-27
 ### Fixed
